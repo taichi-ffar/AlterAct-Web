@@ -18,7 +18,7 @@
   <p class="eyebrow">ALTERACT // IMPLEMENTATION REFERENCE</p>
   <h1>技術仕様書</h1>
   <p class="lead">Unityクライアント、ゲーム進行ロジック、ダメージ予測、通信対戦サーバー、途中復帰の実装構造を説明する開発者向け文書です。ゲームルールと画面要件は<a href="specification.html">ソフトウェア仕様書</a>を参照してください。</p>
-  <div class="pills"><span class="pill">Public Beta 0.9.0</span><span class="pill">文書版 1.7</span><span class="pill">最終更新 2026-08-24</span><span class="pill">Unity 6000.5.4f1</span><span class="pill">Node / Express / Redis</span></div>
+  <div class="pills"><span class="pill">Public Beta 0.9.0</span><span class="pill">文書版 1.7</span><span class="pill">最終更新 2026-12-12</span><span class="pill">Unity 6000.5.4f1</span><span class="pill">Node / Express / Redis</span></div>
 </div></header>
 <nav><div><a href="#overview">全体像</a><a href="#client">Unity構成</a><a href="#state">状態モデル</a><a href="#turn">手番・配置</a><a href="#damage">ダメージ解決</a><a href="#online">通信・復帰</a><a href="#server">サーバー</a><a href="#rules">変更時の注意</a></div></nav>
 <main class="content">
@@ -61,7 +61,7 @@ Upstash Redis (Tokyo)         alteract:room:&lt;6文字コード&gt; / TTL 24時
 <div class="flow"><span class="node">RuntimeInitializeOnLoadMethod</span><span class="arrow">→</span><span class="node">StartPrototype / Awake</span><span class="arrow">→</span><span class="node">ShowTitleScreen（ホーム）</span><span class="arrow">→</span><span class="node">PLAY / DECK / CHARACTER ARCHIVE</span><span class="arrow">→</span><span class="node">対局・編成・参照</span></div>
 <p>UIはUnity Editor上の固定レイアウトに依存せず、<code>CreateCanvas</code>、<code>Panel</code>、<code>Label</code>、<code>Button</code>で実行時に生成します。<code>CreateCanvas</code>はScreen Space Overlayの<code>pixelPerfect</code>を有効化し、端数座標による文字のぼけを抑えます。同梱Noto Sans CJK JPはHinted Smoothで描画します。WebGLテンプレートはタッチ端末の描画倍率を最低2・最大4、非タッチ端末を最大2に制限します。<code>Update</code>で縦横と狭幅横画面の切替を監視し、変化時は<code>RebuildForOrientationChange</code>で局面状態を維持したまま画面を組み直し、続けて<code>RefreshBoardState</code>で配置カード・裏向き・対象選択・LOSTの色を復元します。横画面は盤面と下部のプレビュー／手札／操作を分離し、幅1700未満では編成・手札カードを圧縮します。縦画面は実際の縦横比から<code>_portraitBoardExtra</code>を算出し、基準解像度を超える高さを6キャラクター行へ均等配分して盤面と手札の空白を防ぎます。背景グリッドと左端アクセント線は上下ストレッチアンカーで全高を覆ります。<code>RefreshTargetArrows</code>の最後では、表示中のトークン選択・履歴パネルを再び最前面へ上げ、再生成された矢印やダメージ数字が操作面へ重ならないようにします。</p>
 <h3>ホームとキャラアーカイブ</h3>
-<p><code>ShowTitleScreen</code>はホームの4導線を生成し、<code>ShowPlayModeMenu</code>だけが対戦方式選択をモーダル表示します。<code>ShowCardLibrary</code>は9人のキャラクター一覧、プロフィール、専用カード3種類の領域を構築します。<code>SelectLibraryCharacter</code>が選択中のキャラクター名を保持し、<code>RefreshCharacterLibrary</code>が<code>CardCatalog.Characters</code>の<code>CharacterData.FlavorText</code>、所属・HP・推奨位置・主なRange・5項目の評価・固有効果を人物欄へ表示します。5個の☆ラベルは別Textとして同一x座標へ揃え、<code>CharacterRadarGraphic.SetRatings</code>へ同じ整数値を渡して五角形へ反映します。<code>CharacterData.FlavorText</code>はキャラクターカード一覧の公式人物文であり、3種類の<code>CardData.FlavorText</code>は人物紹介へ連結しません。各アクションカード領域では各カード自身の<code>FlavorText</code>と能力・効果文を表示します。Attack／Barrier複合カードは<code>ConfigureHybridCardHalf</code>が右半分の青色レイヤーを挿入し、文字とクリック判定を前面へ保ちます。画面回転時は<code>AppScreen.CardLibrary</code>を判定してアーカイブ画面を再生成し、<code>_selectedLibraryCharacter</code>を維持します。</p>
+<p><code>ShowTitleScreen</code>はホームの4導線を生成し、<code>ShowPlayModeMenu</code>だけが対戦方式選択をモーダル表示します。<code>ShowCardLibrary</code>は11人のキャラクター一覧、プロフィール、専用カード3種類の領域を構築します。<code>SelectLibraryCharacter</code>が選択中のキャラクター名を保持し、<code>RefreshCharacterLibrary</code>が<code>CardCatalog.Characters</code>の<code>CharacterData.FlavorText</code>、所属・HP・推奨位置・主なRange・5項目の評価・固有効果を人物欄へ表示します。5個の☆ラベルは別Textとして同一x座標へ揃え、<code>CharacterRadarGraphic.SetRatings</code>へ同じ整数値を渡して五角形へ反映します。<code>CharacterData.FlavorText</code>はキャラクターカード一覧の公式人物文であり、3種類の<code>CardData.FlavorText</code>は人物紹介へ連結しません。各アクションカード領域では各カード自身の<code>FlavorText</code>と能力・効果文を表示します。Attack／Barrier複合カードは<code>ConfigureHybridCardHalf</code>が右半分の青色レイヤーを挿入し、文字とクリック判定を前面へ保ちます。画面回転時は<code>AppScreen.CardLibrary</code>を判定してアーカイブ画面を再生成し、<code>_selectedLibraryCharacter</code>を維持します。</p>
 <h3>編成抽選とNPC評価</h3>
 <p><code>BuildRandomRecommendedFormation</code>は9人から前衛・中衛・後衛の全順列を列挙し、各位置の文字を<code>CharacterData.RecommendedPosition</code>に含む重複なし候補だけを残して<code>GameRandom</code>で1組選びます。<code>ApplyRandomRecommendedFormation</code>は通信対戦では自分側、NPC／ローカルでは両側へ適用します。</p>
 <p><code>NpcStrength</code>は<code>Weak</code>と<code>Strong</code>を持ち、SOLO編成画面の<code>CycleNpcStrength</code>で切り替えます。初期値は<code>Strong</code>です。<code>WeakNpcPlacementScore</code>と<code>ChooseWeakNpcTarget</code>は従来の基本評価と対象順を保ち、特殊弾、スター、支払い、裏向き配置も従来の選択順を使います。<code>Strong</code>の<code>NpcPlacementScore</code>は候補カードを盤面へ一時的に仮置きし、現在の公開盤面を時刻4まで再計算して、双方の残HPとLOST差を基礎点へ加えます。加えてチャンバーチェック、見切り、特殊弾、スター、ビット・バースト、浮遊、バタフライ、継続ダメージなどの固有効果と前後時点の連携を評価します。<code>ChooseNpcTarget</code>は攻撃の実効値とBarrier、撃破可能性、相手の将来脅威を比較し、見切りは自分を攻撃するカード、曲率の牢獄とざんねんでした！は弱体化の効果が高いカードを優先します。狙撃は射程不足なら電子弾、高Barrierなら量子弾、その他は重力弾を優先します。通常Costは山札へ戻ること、AlterAct専用Costは戻らないことを区別して支払い候補の将来価値を評価し、重複カードや低価値カードから選びます。<code>NpcTryAlterAct</code>は仮置き前後の盤面価値と支払い機会費用を比較し、閾値を超える場合だけ実行します。表向きの合法手がない場合は、予測被ダメージとアイネの石棺を考慮して裏向き配置先を選びます。</p>
@@ -143,7 +143,7 @@ Upstash Redis (Tokyo)         alteract:room:&lt;6文字コード&gt; / TTL 24時
 <tr><td><code>server/src/app.mjs</code></td><td><code>createApp(store)</code></td><td>Express、CORS、JSON上限2MB、HTTP API、エラー応答を構築する。</td></tr>
 <tr><td><code>app.mjs</code></td><td><code>randomCode</code> / <code>randomToken</code></td><td>紛らわしい文字を除いた6文字コードと、暗号学的乱数の参加トークンを発行する。</td></tr>
 <tr><td><code>app.mjs</code></td><td><code>roomView</code></td><td>トークンを含めずに返す共通の部屋応答を生成する。作成・参加の直後だけ個別トークンを付与する。</td></tr>
-<tr><td><code>server/src/state-validator.mjs</code></td><td><code>normalizeDeck</code> / <code>validateStatePayload</code></td><td>9人の重複なし編成、正規初期状態、状態schema、チーム、カード保存則、盤面座標、積層、対象、手番・ラウンド遷移、終了可能時点、HP、トークン供給、相手所有領域の不変条件を検証する。</td></tr>
+<tr><td><code>server/src/state-validator.mjs</code></td><td><code>normalizeDeck</code> / <code>validateStatePayload</code></td><td>11人の重複なし編成、正規初期状態、状態schema、チーム、カード保存則、盤面座標、積層、対象、手番・ラウンド遷移、終了可能時点、HP、トークン供給、相手所有領域の不変条件を検証する。</td></tr>
 <tr><td><code>server/src/room-store.mjs</code></td><td><code>RoomStore</code></td><td><code>REDIS_URL</code>があればRedis、なければローカルJSONファイルを使う保存抽象。</td></tr>
 <tr><td><code>RoomStore.create</code> / <code>compareAndSet</code></td><td><code>SET NX</code> / Lua比較置換</td><td><code>alteract:room:&lt;code&gt;</code>を24時間TTLで保存し、同時要求による二重入室・状態巻き戻しを防ぐ。</td></tr>
 </tbody></table></div>
@@ -156,6 +156,23 @@ Upstash Redis (Tokyo)         alteract:room:&lt;6文字コード&gt; / TTL 24時
 <tr><td><code>GET /health</code></td><td>なし</td><td>稼働状況と<code>storage: redis|file|memory</code>を返す。</td><td>—</td></tr>
 </tbody></table></div>
 <p>本番はRenderの秘密環境変数<code>REDIS_URL</code>から、東京リージョンのUpstash RedisへTLS接続します。Render再起動および自動再デプロイの後も、保存した部屋・状態・バージョンを取得できることを実測済みです。</p>
+</section>
+
+<section id="bell-melon" class="green">
+<h2>ベル・メロンの状態と効果</h2>
+<p><code>AlterActPrototype.BellMelon.cs</code>へ固有処理を集約する。<code>CardCatalog.Cards</code>のID 0–26を維持して27–32へ6種を追加し、全11人・33種とする。原文はSRC-CARDS-002に対応する<code>Sources/bell-melon.json</code>。Model: Inspirationの最新原文は「配置時：「メロン」に［ひらめき］を4つ乗せる。」。</p>
+<table><thead><tr><th>処理／状態</th><th>責務</th></tr></thead><tbody>
+<tr><td><code>_likes[2,3]</code> / <code>EffectiveCost</code></td><td>最大4個。ベルのみ通常Costを1軽減し、0未満にしない。支払い開始時の額を保持。実際の手札→山札返却は<code>ReturnHandCardToDeck</code>を通し、マクス下置きとAlterAct専用Costは除外。</td></tr>
+<tr><td><code>_inspiration[2,3]</code> / <code>_mountedInspiration</code></td><td>メロン上とカード上を別管理。置き場は5−保持−搭載で導出。初期保持4。Flashは0〜2、Mirageは他の味方の同時刻の既存カードへ0〜1。AlterActで搭載を除去し置き場へ返す。</td></tr>
+<tr><td><code>ApplyMirageBarrier</code></td><td>ひらめきがある同時刻の味方カードに、行動可能なMirageごとBarrier +2。Barrierなし・裏向きにも付与可能。Attackは新設しない。</td></tr>
+<tr><td><code>EffectiveTargets</code></td><td>Watch meの射程・行動可能性から実効対象を導出。元の<code>_targets</code>を変更しない。相手所有状態を変更せずUndo・AlterAct・通信復帰に対応する。</td></tr>
+<tr><td><code>Simulate</code> / <code>ResolveTime</code></td><td>Remember meの予約を対象時刻から生成し、実ダメージが正の最初の時点に4を加えて同時処理を再計算。燕返しとの連動も収束させる。予約はシミュレーション内で消費し、永続状態には保存しない。</td></tr>
+<tr><td><code>ResolveBellMelonPlacement</code></td><td>Subscribe meの継続HP -3、Inspirationの置き場から最大4個補充、NPCのFlash／Mirage選択。裏向きでは発生しない。</td></tr>
+<tr><td>Undo / online</td><td><code>BattleTurnSnapshot</code>で全新状態をdeep copy。通信schema 2で<code>likes</code>・<code>inspiration</code>各6要素と<code>mountedInspiration</code>をcanonical player順に保存・復帰。schema 1は読取互換、旧クライアントとの混在は非対応。</td></tr>
+<tr><td>サーバー</td><td>新カードの枚数・所有者、正規初期値、トークン総数・搭載先・相手領域不変、表向きSubscribe me由来の負HP補正を検証。全効果の権威的再計算ではなく構造検証。</td></tr>
+</tbody></table>
+<p>所属・推奨位置・評価未提供の2人は未設定とし、<code>HasRatings</code>でレーダーを非表示にする。手動編成とアーカイブを11人へ拡張。推奨ランダムと既存トライアルは9人のまま。</p>
+<p>検証結果と未確認のUnity実行・通信・ビルドは<code>DEBUG_EVALUATION_CHECKLIST.md</code>の2026-12-12項目を参照する。</p>
 </section>
 
 <section id="rules" class="orange">
