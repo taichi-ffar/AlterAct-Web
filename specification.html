@@ -515,8 +515,8 @@
               <tr><td>リンゴ</td><td>5</td><td>前・後</td><td>キーワード〈浮遊〉を使用する。</td></tr>
               <tr><td>ロア</td><td>5</td><td>後</td><td>キーワード〈バタフライ〉で味方を強化する。</td></tr>
               <tr><td>シュロ</td><td>4</td><td>前・中</td><td>ロスト後の時点でも自身のカードが発動する。</td></tr>
-<tr><td>ベル</td><td>8</td><td>未設定</td><td>手札を山札へ戻すたびライクを得る。4個時、ベルの通常Cost -1。</td></tr>
-<tr><td>メロン</td><td>5</td><td>未設定</td><td>ひらめき全5個、準備時は自身に4個。カードへの移動と置き場からの補充を行う。</td></tr>
+<tr><td>ベル</td><td>8</td><td>前</td><td>手札を山札へ戻すたびライクを得る。4個時、ベルの通常Cost -1。</td></tr>
+<tr><td>メロン</td><td>6</td><td>中</td><td>ひらめき全5個、準備時は自身に4個。カードへの移動と置き場からの補充を行う。</td></tr>
             </tbody>
           </table>
         </div>
@@ -527,14 +527,19 @@
       </section>
 
       <section id="bell-melon">
-<h2>ベル・メロン追加仕様（2026-12-12）</h2>
-<p>正本は台帳のSRC-CARDS-002。全データと原文は開発リポジトリの<code>Documentation/Sources/bell-melon.json</code>に保持する。所属・推奨位置・評価は未設定とし、レーダーは表示しない。手動編成は11人、推奨位置によるランダム編成とトライアルは既存9人を対象とする。</p>
+<h2>ベル・メロンの仕様（2026-12-14）</h2>
+<p>正本は台帳のSRC-CARDS-002。全データと原文は開発リポジトリの<code>Documentation/Sources/bell-melon.json</code>に保持する。手動編成と推奨位置によるランダム編成は11人が対象。キャラトライアルは従来の9人が対象。</p>
+<table><thead><tr><th>名前</th><th>所属</th><th>HP</th><th>主なRange</th><th>推奨位置</th><th>火力</th><th>生存</th><th>射程</th><th>速度</th><th>扱いやすさ</th></tr></thead><tbody>
+<tr><td>ベル / BELL</td><td>無所属</td><td>8</td><td>2-3</td><td>前</td><td>★★★</td><td>★★★</td><td>★☆☆</td><td>★☆☆</td><td>★☆☆</td></tr>
+<tr><td>メロン / MELON</td><td>トロングループ</td><td>6</td><td>3</td><td>中</td><td>★☆☆</td><td>★★★</td><td>★★☆</td><td>★★☆</td><td>★★☆</td></tr>
+</tbody></table>
+<p>Model: Mirage（モデル：ミラージュ）は3枚。Cost 0、Attack 1、Barrier 0、Range 4。自身を含め、カードのある時点だけを選べる。</p>
 <table><thead><tr><th>カード</th><th>動作</th></tr></thead><tbody>
 <tr><td>Subscribe me</td><td>HP-3。表向きの間のHP補正として扱い、AlterActで覆うと解除。</td></tr>
 <tr><td>Watch me</td><td>射程内の対象カードの対象指定先をこのカードへ変更。元の指定先は保持し、効果がなくなれば復元する。</td></tr>
 <tr><td>Remember me</td><td>対象時点以降、Barrier等を適用した実ダメージが初めて発生する時点へダメージ4を一度加える。</td></tr>
 <tr><td>Model: Flash</td><td>配置時にメロン上から0〜2個選んで乗せる。2個ならAttack +4。</td></tr>
-<tr><td>Model: Mirage</td><td>任意で他の味方の同時刻のカードへ1個移す。空時点は不可。同時刻の味方カードはひらめきがあればBarrier +2。</td></tr>
+<tr><td>Model: Mirage</td><td>追加コスト：味方の同じ時刻の時点1つに、「メロン」の上から［ひらめき］1つを乗せてもよい。<br>同じ時刻の味方キャラクターのカードは、［ひらめき］が乗せられているならBarrier+2（このキャラクターを含む）</td></tr>
 <tr><td>Model: Inspiration</td><td>配置時：「メロン」に［ひらめき］を4つ乗せる。</td></tr>
 </tbody></table>
 <p>ライクは最大4個。通常Costの支払い開始後に4個へ達しても、確定済み支払い枚数は変えない。ひらめきはメロン上・カード上・置き場の合計5個を維持し、補充は置き場の残数まで。カードがAlterActされたときの返却先は置き場。裏向きカード自身の印刷効果は発生しないが、味方MirageからのBarrierは適用する。</p>
